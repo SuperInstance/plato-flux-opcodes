@@ -11,20 +11,20 @@
 
 // ── Theorem References (Lock Algebra Bridge) ────────────
 
-/// Constants and types bridging Oracle1's Lock Algebra proofs to FM's opcodes.
-///
-/// Lock Algebra defines Locks as triples L = (t, o, c) where:
-///   t = trigger pattern (regex over bytecode sequences)
-///   o = opcode transformation (Bytecode → Bytecode)
-///   c = constraint (first-order logic over program states)
-///
-/// Composition operators: sequential ⊕, parallel ⊗, conditional ⊕_c
-///
-/// Theorems (from flux-research docs-paper-lock-algebra.md):
-///   Theorem 1: Composition creates monotonic compilation spaces
-///   Theorem 2: Critical mass at n ≥ 7 locks (covers code theory)
-///   Theorem 3: Wisdom compression ≥ 82%
-///   Theorem 4: Cross-model transfer ≥ 80%
+// Constants and types bridging Oracle1's Lock Algebra proofs to FM's opcodes.
+//
+// Lock Algebra defines Locks as triples L = (t, o, c) where:
+//   t = trigger pattern (regex over bytecode sequences)
+//   o = opcode transformation (Bytecode → Bytecode)
+//   c = constraint (first-order logic over program states)
+//
+// Composition operators: sequential ⊕, parallel ⊗, conditional ⊕_c
+//
+// Theorems (from flux-research docs-paper-lock-algebra.md):
+//   Theorem 1: Composition creates monotonic compilation spaces
+//   Theorem 2: Critical mass at n ≥ 7 locks (covers code theory)
+//   Theorem 3: Wisdom compression ≥ 82%
+//   Theorem 4: Cross-model transfer ≥ 80%
 
 /// Minimum number of locks needed for critical mass (Theorem 2)
 pub const CRITICAL_MASS_N: usize = 7;
@@ -63,7 +63,7 @@ impl Lock {
     pub fn sequential_compose(&self, other: &Lock) -> Lock {
         Lock {
             trigger: format!("({}) ∪ ({})", self.trigger, other.trigger),
-            opcode_name: &"compose", // placeholder for actual composition
+            opcode_name: "compose", // placeholder for actual composition
             constraint: format!("({}) ∧ ({})", self.constraint, other.constraint),
         }
     }
@@ -74,12 +74,36 @@ impl Lock {
 pub fn critical_mass_locks() -> Vec<Lock> {
     vec![
         Lock::new("tile_load", TileOpcode::TileLoad, "tile exists in registry"),
-        Lock::new("tile_inject", TileOpcode::TileInject, "content is well-formed"),
-        Lock::new("tile_anchor", TileOpcode::TileAnchor, "anchor level is valid 0-3"),
-        Lock::new("tile_snap", TileOpcode::TileSnap, "constraint type is known"),
-        Lock::new("tile_fuse", TileOpcode::TileFuse, "both tiles exist and are active"),
-        Lock::new("tile_prune", TileOpcode::TilePrune, "weight below threshold"),
-        Lock::new("tile_export", TileOpcode::TileExport, "format type is supported"),
+        Lock::new(
+            "tile_inject",
+            TileOpcode::TileInject,
+            "content is well-formed",
+        ),
+        Lock::new(
+            "tile_anchor",
+            TileOpcode::TileAnchor,
+            "anchor level is valid 0-3",
+        ),
+        Lock::new(
+            "tile_snap",
+            TileOpcode::TileSnap,
+            "constraint type is known",
+        ),
+        Lock::new(
+            "tile_fuse",
+            TileOpcode::TileFuse,
+            "both tiles exist and are active",
+        ),
+        Lock::new(
+            "tile_prune",
+            TileOpcode::TilePrune,
+            "weight below threshold",
+        ),
+        Lock::new(
+            "tile_export",
+            TileOpcode::TileExport,
+            "format type is supported",
+        ),
     ]
 }
 
@@ -91,48 +115,58 @@ pub fn critical_mass_locks() -> Vec<Lock> {
 #[repr(u8)]
 pub enum TileOpcode {
     /// Load tile by ID into register. Operand: register index.
-    TileLoad   = 0xD0,
+    TileLoad = 0xD0,
     /// Inject content into tile. Operand: register index (content source).
     TileInject = 0xD1,
     /// Remove tile below weight threshold. Operand: threshold * 100.
-    TilePrune  = 0xD2,
+    TilePrune = 0xD2,
     /// Pin tile as anchor (constraint). Operand: anchor level (0-3).
     TileAnchor = 0xD3,
     /// Merge two tiles by weight. Operands: reg_a, reg_b.
-    TileFuse   = 0xD4,
+    TileFuse = 0xD4,
     /// Search tiles by keyword. Operand: register index (query source).
     TileSearch = 0xD5,
     /// Snap tile content to constraint. Operand: constraint type.
-    TileSnap   = 0xD6,
+    TileSnap = 0xD6,
     /// Export tile to external format. Operand: format type.
     TileExport = 0xD7,
     /// Tag tile with metadata. Operand: tag category.
-    TileTag    = 0xD8,
+    TileTag = 0xD8,
     /// Query tile metadata. Operand: register index.
-    TileQuery  = 0xD9,
+    TileQuery = 0xD9,
     /// Batch operation on tile set. Operand: operation type.
-    TileBatch  = 0xDA,
+    TileBatch = 0xDA,
     /// Set tile weight. Operand: weight * 100.
     TileWeight = 0xDB,
     /// Clone tile to new ID. Operand: register index (destination).
-    TileClone  = 0xDC,
+    TileClone = 0xDC,
     /// Diff two tiles. Operand: register index (other tile).
-    TileDiff   = 0xDD,
+    TileDiff = 0xDD,
     /// Reserve opcode for future use.
     TileReserve = 0xDE,
     /// NOP for tile operations (alignment/padding).
-    TileNop    = 0xDF,
+    TileNop = 0xDF,
 }
 
 impl TileOpcode {
     /// All tile opcodes in order
     pub fn all() -> &'static [TileOpcode] {
         &[
-            TileOpcode::TileLoad, TileOpcode::TileInject, TileOpcode::TilePrune,
-            TileOpcode::TileAnchor, TileOpcode::TileFuse, TileOpcode::TileSearch,
-            TileOpcode::TileSnap, TileOpcode::TileExport, TileOpcode::TileTag,
-            TileOpcode::TileQuery, TileOpcode::TileBatch, TileOpcode::TileWeight,
-            TileOpcode::TileClone, TileOpcode::TileDiff, TileOpcode::TileReserve,
+            TileOpcode::TileLoad,
+            TileOpcode::TileInject,
+            TileOpcode::TilePrune,
+            TileOpcode::TileAnchor,
+            TileOpcode::TileFuse,
+            TileOpcode::TileSearch,
+            TileOpcode::TileSnap,
+            TileOpcode::TileExport,
+            TileOpcode::TileTag,
+            TileOpcode::TileQuery,
+            TileOpcode::TileBatch,
+            TileOpcode::TileWeight,
+            TileOpcode::TileClone,
+            TileOpcode::TileDiff,
+            TileOpcode::TileReserve,
             TileOpcode::TileNop,
         ]
     }
@@ -144,8 +178,11 @@ impl TileOpcode {
 
     /// Decode a byte into a TileOpcode, if valid
     pub fn from_byte(byte: u8) -> Option<TileOpcode> {
-        if byte >= 0xD0 && byte <= 0xDF {
-            Some(unsafe { std::mem::transmute(byte) })
+        if (0xD0..=0xDF).contains(&byte) {
+            // Sound: the match above guarantees byte is a declared
+            // discriminant of #[repr(u8)] TileOpcode (0xD0..=0xDF, all 16
+            // variants defined).
+            Some(unsafe { std::mem::transmute::<u8, TileOpcode>(byte) })
         } else {
             None
         }
@@ -186,11 +223,17 @@ impl TileOpcode {
     /// Category of the opcode
     pub fn category(self) -> OpcodeCategory {
         match self {
-            TileOpcode::TileLoad | TileOpcode::TileQuery | TileOpcode::TileSearch
+            TileOpcode::TileLoad
+            | TileOpcode::TileQuery
+            | TileOpcode::TileSearch
             | TileOpcode::TileClone => OpcodeCategory::Read,
-            TileOpcode::TileInject | TileOpcode::TileAnchor | TileOpcode::TileTag
+            TileOpcode::TileInject
+            | TileOpcode::TileAnchor
+            | TileOpcode::TileTag
             | TileOpcode::TileWeight => OpcodeCategory::Write,
-            TileOpcode::TilePrune | TileOpcode::TileFuse | TileOpcode::TileSnap
+            TileOpcode::TilePrune
+            | TileOpcode::TileFuse
+            | TileOpcode::TileSnap
             | TileOpcode::TileDiff => OpcodeCategory::Transform,
             TileOpcode::TileExport | TileOpcode::TileBatch => OpcodeCategory::IO,
             TileOpcode::TileNop | TileOpcode::TileReserve => OpcodeCategory::Control,
@@ -219,7 +262,11 @@ pub struct TileInstruction {
 
 impl TileInstruction {
     pub fn new(opcode: TileOpcode) -> Self {
-        Self { opcode, operand: 0, comment: String::new() }
+        Self {
+            opcode,
+            operand: 0,
+            comment: String::new(),
+        }
     }
 
     pub fn with_operand(mut self, operand: u8) -> Self {
@@ -243,19 +290,26 @@ impl TileInstruction {
 
     /// Decode from bytes, returns instruction and bytes consumed
     pub fn decode(data: &[u8]) -> Option<(TileInstruction, usize)> {
-        if data.is_empty() { return None; }
+        if data.is_empty() {
+            return None;
+        }
         let opcode = TileOpcode::from_byte(data[0])?;
-        let consumed = if opcode.has_operand() {
-            if data.len() < 2 { return None; }
-            Some((TileInstruction {
-                opcode,
-                operand: data[1],
-                comment: String::new(),
-            }, 2))
+
+        if opcode.has_operand() {
+            if data.len() < 2 {
+                return None;
+            }
+            Some((
+                TileInstruction {
+                    opcode,
+                    operand: data[1],
+                    comment: String::new(),
+                },
+                2,
+            ))
         } else {
             Some((TileInstruction::new(opcode), 1))
-        };
-        consumed
+        }
     }
 }
 
@@ -270,7 +324,10 @@ pub struct TileProgram {
 
 impl TileProgram {
     pub fn new(name: &str) -> Self {
-        Self { instructions: Vec::new(), name: name.to_string() }
+        Self {
+            instructions: Vec::new(),
+            name: name.to_string(),
+        }
     }
 
     pub fn push(&mut self, instruction: TileInstruction) {
@@ -291,7 +348,10 @@ impl TileProgram {
             instructions.push(inst);
             offset += consumed;
         }
-        Some(Self { instructions, name: String::new() })
+        Some(Self {
+            instructions,
+            name: String::new(),
+        })
     }
 
     /// Instruction count
@@ -452,8 +512,18 @@ mod tests {
     fn test_opcode_byte_ranges() {
         for opcode in TileOpcode::all() {
             let byte = opcode.to_byte();
-            assert!(byte >= 0xD0, "opcode {} byte {} < 0xD0", opcode.name(), byte);
-            assert!(byte <= 0xDF, "opcode {} byte {} > 0xDF", opcode.name(), byte);
+            assert!(
+                byte >= 0xD0,
+                "opcode {} byte {} < 0xD0",
+                opcode.name(),
+                byte
+            );
+            assert!(
+                byte <= 0xDF,
+                "opcode {} byte {} > 0xDF",
+                opcode.name(),
+                byte
+            );
         }
     }
 
@@ -464,7 +534,11 @@ mod tests {
         // Theorem 2: Critical mass at n ≥ 7 locks
         let locks = critical_mass_locks();
         assert_eq!(locks.len(), CRITICAL_MASS_N);
-        assert!(locks.len() >= 7, "Need ≥ {} locks for critical mass", CRITICAL_MASS_N);
+        assert!(
+            locks.len() >= 7,
+            "Need ≥ {} locks for critical mass",
+            CRITICAL_MASS_N
+        );
         // Each lock must reference a real opcode
         for lock in &locks {
             assert!(!lock.opcode_name.is_empty());
@@ -511,7 +585,8 @@ mod tests {
     fn test_lock_opcode_coverage() {
         // The 7 critical mass locks should cover all 5 opcode categories
         let locks = critical_mass_locks();
-        let categories: std::collections::HashSet<_> = locks.iter()
+        let categories: std::collections::HashSet<_> = locks
+            .iter()
             .filter_map(|l| {
                 // Map opcode names back to categories
                 match l.opcode_name {
@@ -524,6 +599,10 @@ mod tests {
             })
             .collect();
         // Should cover at least 3 categories
-        assert!(categories.len() >= 3, "Critical mass locks cover {} categories, need ≥ 3", categories.len());
+        assert!(
+            categories.len() >= 3,
+            "Critical mass locks cover {} categories, need ≥ 3",
+            categories.len()
+        );
     }
 }
